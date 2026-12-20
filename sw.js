@@ -1,11 +1,12 @@
 // Service worker: network-first for HTML, cache-first for assets.
-const CACHE_NAME = 'wordflash-v5-20261029';
+const CACHE_NAME = 'wordflash-v7-20261220';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './words.json',
   './oralenglish.csv',
+  './sentences.csv',
   './phonetics.json',
   './icon-192.png',
   './icon-512.png'

@@ -239,6 +239,13 @@
     text-shadow: 0 0 24px rgba(255,215,0,0.12);
   }
 
+  /* ── Sentence module: wrapped text for long sentences ── */
+  .english.sentence {
+    font-size: calc(clamp(30px, 6vw, 42px) * var(--font-scale));
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
   /* ── Word Index Badge ── */
   .word-index {
     display: inline-flex;
@@ -328,12 +335,22 @@
     font-size: calc(30px * var(--font-scale)); font-weight: 500; color: rgba(255,215,0,0.9);
     animation: fadeScale .35s ease-out;
   }
+  .chinese.sentence {
+    font-size: calc(clamp(24px, 5vw, 34px) * var(--font-scale));
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
   .answer-english {
     font-size: calc(26px * var(--font-scale));
     font-weight: 600;
     color: rgba(0,229,255,0.92);
     animation: fadeScale .35s ease-out;
     line-height: 1.4;
+  }
+  .answer-english.sentence {
+    font-size: calc(clamp(22px, 4.8vw, 32px) * var(--font-scale));
+    line-height: 1.5;
+    overflow-wrap: anywhere;
   }
   @keyframes fadeScale {
     from { opacity: 0; transform: scale(0.85); }
@@ -465,6 +482,113 @@
     height: 100vh;
     height: 100dvh;
     padding-bottom: var(--safe-bottom);
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Responsive phone layout: keep controls readable instead of squeezing a
+     desktop row into a narrow viewport. */
+  @media (max-width: 760px) {
+    .top-bar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        "brand counter"
+        "modes modes"
+        "tools tools";
+      gap: 8px 10px;
+      padding: calc(10px + var(--safe-top)) 12px 6px;
+    }
+    .logo { grid-area: brand; min-width: 0; }
+    .counter { grid-area: counter; align-self: center; font-size: 14px; }
+    .version-tag { display: none; }
+    .mode-toggle {
+      grid-area: modes;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 2px;
+    }
+    .mode-toggle button { min-width: 0; padding: 6px 4px; overflow: hidden; text-overflow: ellipsis; }
+    .import-controls {
+      grid-area: tools;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.25fr);
+      gap: 6px;
+    }
+    .import-controls .settings-wrap { min-width: 0; }
+    .import-controls .import-btn { max-width: 100%; padding: 7px 9px; }
+    .scene-filter, .search-box { min-width: 0; width: 100%; }
+    .scene-filter { max-width: none; }
+    .search-box { padding-inline: 9px; }
+    .search-box input { width: 100%; min-width: 0; }
+    .settings-popover { top: 40px; left: 0; right: auto; width: min(280px, calc(100vw - 24px)); }
+    .status-bar { padding-inline: 12px; min-height: 18px; }
+
+    .card-container { padding: 8px 12px; min-height: 0; align-items: stretch; }
+    .card {
+      max-width: none;
+      min-height: 0;
+      padding: clamp(24px, 7vh, 44px) clamp(16px, 5vw, 30px);
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .english {
+      font-size: clamp(28px, 8vw, 40px);
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+    }
+    .english.prompt-zh { font-size: clamp(25px, 7vw, 34px); }
+    .phonetic { font-size: clamp(16px, 4.8vw, 20px); }
+    .divider { width: min(200px, 65%); margin: 20px auto; }
+    .chinese { font-size: clamp(22px, 6.5vw, 30px); line-height: 1.35; overflow-wrap: anywhere; }
+    .answer-english { font-size: clamp(20px, 5.7vw, 26px); overflow-wrap: anywhere; }
+    .mark-area { margin-top: 14px; }
+
+    .bottom-bar { padding: 0 12px calc(10px + var(--safe-bottom)); }
+    .controls {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 4px;
+      align-items: center;
+    }
+    .center-controls { gap: clamp(8px, 4vw, 20px); justify-content: center; }
+    .ctrl-btn { padding: 4px 5px; }
+    .ctrl-btn svg { width: 25px; height: 25px; }
+    .ctrl-btn.large svg { width: 34px; height: 34px; }
+    .speed-group { gap: 3px; }
+    .speed-group svg { display: none; }
+    .speed-group button { padding: 4px 6px; font-size: 11px; }
+    .key-hints { display: none; }
+  }
+
+  @media (max-width: 420px) {
+    .logo { font-size: 16px; }
+    .logo svg { width: 21px; height: 21px; }
+    .mode-toggle button { font-size: 11px; }
+    .import-controls { grid-template-columns: auto minmax(0, 1fr); }
+    .scene-filter { grid-column: 1 / -1; grid-row: 2; }
+    .search-box { grid-column: 2; grid-row: 1; }
+    .settings-wrap { grid-column: 1; grid-row: 1; }
+    .settings-popover { top: 40px; }
+    .card-container { padding-inline: 8px; }
+    .card { padding-inline: 14px; }
+    .bottom-bar { padding-inline: 8px; }
+    .controls { grid-template-columns: 42px 1fr auto; }
+    .ctrl-btn span { font-size: 10px; }
+    .speed-group button { padding-inline: 5px; }
+  }
+
+  @media (max-height: 680px) and (max-width: 760px) {
+    .top-bar { gap: 5px 8px; }
+    .card-container { padding-block: 4px; }
+    .card { padding-block: 16px; }
+    .speech-row { margin-top: 10px; }
+    .divider { margin-block: 12px; }
+    .mark-area { margin-top: 8px; }
   }
 </style>
 </head>
@@ -483,6 +607,7 @@
       <button data-mode="today" onclick="setMode('today')">Today <span class="badge" id="todayCount">0</span></button>
       <button data-mode="imported" onclick="setMode('imported')">Imported <span class="badge imported" id="importedCount">0</span></button>
       <button data-mode="marked" onclick="setMode('marked')">Marked <span class="badge" id="markedCount">0</span></button>
+      <button data-mode="sentences" onclick="setMode('sentences')">Sentences <span class="badge imported" id="sentencesCount">0</span></button>
     </div>
 
     <div class="import-controls no-drag">
@@ -598,6 +723,7 @@
 // ── State ──
 let baseWords = [];
 let bundledImportedWords = [];
+let bundledSentences = [];
 let userImportedWords = [];
 let allWords = [];
 let words = [];
@@ -610,6 +736,7 @@ let timer = null;
 let markedSet = new Set();
 let viewMode = 'all';
 let sceneMode = 'all';
+let sentenceUnit = 'all';
 let statusTimer = null;
 let lastRenderedWordKey = '';
 let activeSpeechRequestId = 0;
@@ -622,8 +749,11 @@ let modeWordKeyMap = {
   all: '',
   imported: '',
   today: '',
-  marked: ''
+  marked: '',
+  sentences: ''
 };
+
+const SCENE_FILTER_OPTIONS = document.getElementById('sceneFilter').innerHTML;
 
 const STORAGE_KEYS = {
   marked: 'chanapp_marked',
@@ -665,13 +795,14 @@ function mergeStudyMaps(baseMap, incomingMap) {
 }
 
 function normalizeModeWordKeyMap(input) {
-  const defaults = { all: '', imported: '', today: '', marked: '' };
+  const defaults = { all: '', imported: '', today: '', marked: '', sentences: '' };
   if (!input || typeof input !== 'object') return defaults;
   return {
     all: typeof input.all === 'string' ? input.all : '',
     imported: typeof input.imported === 'string' ? input.imported : '',
     today: typeof input.today === 'string' ? input.today : '',
-    marked: typeof input.marked === 'string' ? input.marked : ''
+    marked: typeof input.marked === 'string' ? input.marked : '',
+    sentences: typeof input.sentences === 'string' ? input.sentences : ''
   };
 }
 
@@ -695,12 +826,33 @@ const isElectronMac = (function () {
 
 let activeSayProcess = null;
 
+// Android APK (Capacitor): native TextToSpeech bridge, since WebView lacks Web Speech API
+const nativeTTS = (function () {
+  try {
+    if (window.Capacitor
+      && typeof window.Capacitor.isNativePlatform === 'function'
+      && window.Capacitor.isNativePlatform()
+      && window.Capacitor.Plugins
+      && window.Capacitor.Plugins.NativeTTS) {
+      return window.Capacitor.Plugins.NativeTTS;
+    }
+  } catch (_) {}
+  return null;
+})();
+
 function speakText(text) {
   const normalizedText = String(text || '').trim();
   if (!normalizedText) return;
 
   // Always cancel any in-flight speech first
   cancelActiveSpeech();
+
+  if (nativeTTS) {
+    try {
+      nativeTTS.speak({ text: normalizedText });
+    } catch (e) {}
+    return;
+  }
 
   if (isElectronMac) {
     try {
@@ -736,6 +888,9 @@ function speakViaWebAPI(text) {
 }
 
 function cancelActiveSpeech() {
+  if (nativeTTS) {
+    try { nativeTTS.stop(); } catch (_) {}
+  }
   if (activeSayProcess) {
     try { activeSayProcess.kill(); } catch (_) {}
     activeSayProcess = null;
@@ -763,7 +918,10 @@ function normalizeWord(word, extraSet) {
   if (!en || !zh) return null;
   const sets = Array.isArray(word.sets) ? [...word.sets] : [];
   if (extraSet && !sets.includes(extraSet)) sets.push(extraSet);
-  return { en, zh, sets, key: makeWordKey(en, zh) };
+  const unit = String(word.unit || '').trim();
+  const normalized = { en, zh, sets, key: makeWordKey(en, zh) };
+  if (unit) normalized.unit = unit;
+  return normalized;
 }
 
 function mergeWordCollections(collections) {
@@ -851,6 +1009,11 @@ function updateImportedCount() {
   if (el) el.textContent = getImportedWords().length;
 }
 
+function updateSentencesCount() {
+  const el = document.getElementById('sentencesCount');
+  if (el) el.textContent = bundledSentences.length;
+}
+
 function getTodayStudiedKeys() {
   return todayStudiedMap[getLocalDateKey()] || [];
 }
@@ -914,9 +1077,10 @@ function closeSettingsPopover() {
 }
 
 function refreshAllWords() {
-  allWords = mergeWordCollections([baseWords, bundledImportedWords, userImportedWords]);
+  allWords = mergeWordCollections([baseWords, bundledImportedWords, bundledSentences, userImportedWords]);
   migrateLegacyMarkedEntries();
   updateImportedCount();
+  updateSentencesCount();
   updateTodayCount();
   rebuildWordList();
 }
@@ -944,19 +1108,25 @@ function getAnswerText(word) {
   return studyDirection === 'zh-to-en' ? word.en : word.zh;
 }
 
-function getPromptClassName() {
-  return studyDirection === 'zh-to-en' ? 'english prompt-zh' : 'english';
+function getPromptClassName(word) {
+  const base = studyDirection === 'zh-to-en' ? 'english prompt-zh' : 'english';
+  return isSentenceWord(word) ? `${base} sentence` : base;
+}
+
+function isSentenceWord(word) {
+  return !!(word && Array.isArray(word.sets) && word.sets.includes('sentences'));
 }
 
 function getAnswerMarkup(word) {
+  const sentenceClass = isSentenceWord(word) ? ' sentence' : '';
   if (studyDirection === 'zh-to-en') {
     const ipa = getPhoneticForWord(word);
     const phoneticHtml = ipa
       ? `<div class="phonetic" style="margin-top:8px;"><span class="ipa-slash">/</span>${ipa}<span class="ipa-slash">/</span></div>`
       : '';
-    return `<div class="answer-english">${word.en}</div>${phoneticHtml}`;
+    return `<div class="answer-english${sentenceClass}">${word.en}</div>${phoneticHtml}`;
   }
-  return `<div class="chinese">${word.zh}</div>`;
+  return `<div class="chinese${sentenceClass}">${word.zh}</div>`;
 }
 
 function canSpeakCurrentWord() {
@@ -1063,6 +1233,7 @@ function setMode(mode) {
   rememberCurrentModePosition();
   viewMode = mode;
   updateModeButtons();
+  updateFilterSelect();
   rebuildWordList();
   restoreModePosition(mode);
   showTrans = false;
@@ -1070,8 +1241,41 @@ function setMode(mode) {
   saveProgress();
 }
 
-function setSceneMode(mode) {
-  sceneMode = mode;
+function escapeHtml(text) {
+  return String(text).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+function formatUnitLabel(unit) {
+  return String(unit || '').replace(/_/g, ' ').trim();
+}
+
+// The single dropdown doubles as scene filter (words) and unit filter (sentences)
+function updateFilterSelect() {
+  const select = document.getElementById('sceneFilter');
+  if (!select) return;
+  if (viewMode === 'sentences') {
+    const units = [...new Set(bundledSentences.map((s) => s.unit).filter(Boolean))];
+    select.innerHTML = '<option value="all">All units</option>' +
+      units.map((u) => `<option value="${escapeHtml(u)}">${escapeHtml(formatUnitLabel(u))}</option>`).join('');
+    select.value = sentenceUnit;
+    if (select.value !== sentenceUnit) { sentenceUnit = 'all'; select.value = 'all'; }
+  } else {
+    select.innerHTML = SCENE_FILTER_OPTIONS;
+    select.value = sceneMode;
+    if (select.value !== sceneMode) { sceneMode = 'all'; select.value = 'all'; }
+  }
+}
+
+function setSceneMode(value) {
+  if (viewMode === 'sentences') {
+    if (sentenceUnit === value) return;
+    sentenceUnit = value;
+  } else {
+    if (sceneMode === value) return;
+    sceneMode = value;
+  }
   rebuildWordList();
   currentIndex = 0;
   showTrans = false;
@@ -1108,15 +1312,24 @@ function getPhraseSceneLabel(word) {
 function rebuildWordList() {
   const q = document.getElementById('searchInput').value.trim().toLowerCase();
   let base = isShuffled ? [...allWords].sort(() => Math.random() - 0.5) : [...allWords];
-  if (sceneMode !== 'all') base = base.filter((word) => getPhraseScene(word) === sceneMode);
 
-  if (viewMode === 'today') {
-    const todaySet = new Set(getTodayStudiedKeys());
-    base = base.filter((w) => todaySet.has(w.key));
-  } else if (viewMode === 'imported') {
-    base = base.filter((w) => w.sets.includes('imported'));
-  } else if (viewMode === 'marked') {
-    base = base.filter((w) => markedSet.has(w.key));
+  if (viewMode === 'sentences') {
+    base = base.filter((w) => w.sets.includes('sentences'));
+    if (sentenceUnit !== 'all') base = base.filter((w) => w.unit === sentenceUnit);
+  } else {
+    if (viewMode === 'all') {
+      base = base.filter((w) => !w.sets.includes('sentences'));
+    } else if (viewMode === 'today') {
+      const todaySet = new Set(getTodayStudiedKeys());
+      base = base.filter((w) => todaySet.has(w.key));
+    } else if (viewMode === 'imported') {
+      base = base.filter((w) => w.sets.includes('imported'));
+    } else if (viewMode === 'marked') {
+      base = base.filter((w) => markedSet.has(w.key));
+    }
+    if (sceneMode !== 'all') {
+      base = base.filter((w) => w.sets.includes('sentences') || getPhraseScene(w) === sceneMode);
+    }
   }
   if (q) {
     base = base.filter(w => w.en.toLowerCase().includes(q) || w.zh.includes(q));
@@ -1166,9 +1379,12 @@ function loadProgress() {
       viewMode = 'imported';
     } else if (state.viewMode === 'marked' && markedSet.size > 0) {
       viewMode = 'marked';
+    } else if (state.viewMode === 'sentences' && bundledSentences.length > 0) {
+      viewMode = 'sentences';
     }
     updateModeButtons();
     updateDirectionButtons();
+    updateFilterSelect();
     rebuildWordList();
 
     const rememberedKey = modeWordKeyMap[viewMode];
@@ -1220,6 +1436,30 @@ async function loadBundledCsv() {
   }
 }
 
+function parseSentenceRows(rows) {
+  const parsed = [];
+  for (let i = 0; i < rows.length; i += 1) {
+    const [unitRaw = '', enRaw = '', zhRaw = ''] = rows[i];
+    if (i === 0 && /^单元/.test(unitRaw.trim())) continue;
+    const normalized = normalizeWord({ en: enRaw, zh: zhRaw, sets: ['sentences'] });
+    if (!normalized) continue;
+    normalized.unit = String(unitRaw).trim();
+    parsed.push(normalized);
+  }
+  return parsed;
+}
+
+async function loadSentencesCsv() {
+  try {
+    const res = await fetch('sentences.csv', { cache: 'force-cache' });
+    if (!res.ok) return [];
+    return parseSentenceRows(parseCsvText(await res.text()));
+  } catch (e) {
+    console.error('Failed to load sentences.csv:', e);
+    return [];
+  }
+}
+
 async function loadWords() {
   try {
     const res = await fetch('words.json', { cache: 'force-cache' });
@@ -1227,6 +1467,7 @@ async function loadWords() {
     const raw = await res.text();
     baseWords = mergeWordCollections([JSON.parse(raw)]);
     bundledImportedWords = await loadBundledCsv();
+    bundledSentences = await loadSentencesCsv();
     await loadPhonetics();
     loadUserImportedWords();
     loadMarked();
@@ -1279,13 +1520,15 @@ function render() {
     stopSpeaking();
     if (wordIndex) wordIndex.style.display = 'none';
     if (phoneticEl) { phoneticEl.textContent = ''; phoneticEl.classList.add('empty'); }
-    el.textContent = viewMode === 'marked'
-      ? 'No marked words yet'
-      : viewMode === 'today'
-        ? 'No words studied today'
-      : viewMode === 'imported'
-        ? 'No imported words yet'
-        : 'No words found';
+    el.textContent = viewMode === 'sentences'
+      ? 'No sentences found'
+      : viewMode === 'marked'
+        ? 'No marked words yet'
+        : viewMode === 'today'
+          ? 'No words studied today'
+        : viewMode === 'imported'
+          ? 'No imported words yet'
+          : 'No words found';
     area.innerHTML = '';
     markArea.innerHTML = '';
     counter.textContent = '0 / 0';
@@ -1302,13 +1545,17 @@ function render() {
   if (wordIndex && wordIndexText) {
     wordIndex.style.display = 'inline-flex';
     wordIndexText.textContent = `#${currentIndex + 1}`;
-    if (wordSceneText) wordSceneText.textContent = `· ${getPhraseSceneLabel(word)}`;
+    if (wordSceneText) {
+      wordSceneText.textContent = isSentenceWord(word)
+        ? `· ${formatUnitLabel(word.unit)}`
+        : `· ${getPhraseSceneLabel(word)}`;
+    }
   }
 
   el.classList.remove('slide-in');
   void el.offsetWidth;
   el.classList.add('slide-in');
-  el.className = getPromptClassName();
+  el.className = getPromptClassName(word);
   el.textContent = getPromptText(word);
   if (speechBtn) speechBtn.disabled = !canSpeakCurrentWord();
 
@@ -1599,6 +1846,8 @@ const progressJsonInput = document.getElementById('progressJsonInput');
 const fontScaleRange = document.getElementById('fontScaleRange');
 const settingsPopover = document.getElementById('settingsPopover');
 const progressTrack = document.getElementById('progressTrack');
+const cardContainer = document.querySelector('.card-container');
+let swipeStart = null;
 
 loadFontScale();
 applyFontScale(fontScale, false);
@@ -1634,6 +1883,30 @@ if (progressTrack) {
   };
   progressTrack.addEventListener('pointerup', stopProgressDrag);
   progressTrack.addEventListener('pointercancel', stopProgressDrag);
+}
+
+if (cardContainer) {
+  cardContainer.addEventListener('touchstart', (event) => {
+    if (event.touches.length !== 1 || event.target.closest('button, input, select, textarea, a')) {
+      swipeStart = null;
+      return;
+    }
+    const touch = event.touches[0];
+    swipeStart = { x: touch.clientX, y: touch.clientY };
+  }, { passive: true });
+
+  cardContainer.addEventListener('touchend', (event) => {
+    if (!swipeStart || event.changedTouches.length !== 1) return;
+    const touch = event.changedTouches[0];
+    const deltaX = touch.clientX - swipeStart.x;
+    const deltaY = touch.clientY - swipeStart.y;
+    swipeStart = null;
+    if (Math.abs(deltaX) < 48 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return;
+    if (deltaX < 0) next();
+    else prev();
+  }, { passive: true });
+
+  cardContainer.addEventListener('touchcancel', () => { swipeStart = null; }, { passive: true });
 }
 
 searchInput.addEventListener('input', () => {
