@@ -1,5 +1,5 @@
 // Service worker: network-first for HTML, cache-first for assets.
-const CACHE_NAME = 'wordflash-v7-20261220';
+const CACHE_NAME = 'wordflash-v8-research';
 const ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const ASSETS = [
   './words.json',
   './oralenglish.csv',
   './sentences.csv',
+  './Scientific.csv',
   './phonetics.json',
   './icon-192.png',
   './icon-512.png'
@@ -23,7 +24,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k.startsWith('wordflash-') && k !== CACHE_NAME).map((k) => caches.delete(k)))
     ).then(() => self.clients.claim()).then(() => {
       // Force all open clients to reload so they pick up the new version
       return self.clients.matchAll({ type: 'window' }).then((clients) => {

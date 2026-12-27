@@ -204,8 +204,16 @@
   /* ── Card ── */
   .card-container {
     display: flex; align-items: center; justify-content: center;
-    flex: 1; padding: 0 40px;
+    flex: 1; min-height: 0; padding: 0 40px;
   }
+  .card.long-form {
+    max-height: 100%;
+    overflow-y: auto;
+    padding-block: clamp(18px, 4vh, 40px);
+    justify-content: safe center;
+  }
+  .card.long-form::before { inset: 0; width: 100%; height: 100%; }
+  .card.long-form > * { flex-shrink: 0; }
   .card {
     width: 100%; max-width: 720px;
     background: rgba(255,255,255,0.04);
@@ -486,6 +494,25 @@
     overflow: hidden;
   }
 
+  .scene-filter.research { max-width: 220px; }
+  @media (min-width: 761px) and (max-height: 820px) {
+    .card.long-form { padding-block: 16px; }
+    .card.long-form .english { font-size: calc(clamp(24px, 4.6vh, 36px) * var(--font-scale)); line-height: 1.28; }
+    .card.long-form .sentence:is(.chinese, .answer-english) { font-size: calc(clamp(20px, 3.5vh, 28px) * var(--font-scale)); }
+    .card.long-form .divider { margin-block: 14px; }
+    .card.long-form .mark-area { margin-top: 10px; }
+  }
+  @media (min-width: 761px) and (max-width: 1399px) {
+    .top-bar {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 8px 16px;
+    }
+    .mode-toggle { grid-area: 2 / 1 / 3 / -1; }
+    .mode-toggle button { flex: 1; }
+    .import-controls { justify-self: center; }
+    .version-tag { display: none; }
+  }
   /* Responsive phone layout: keep controls readable instead of squeezing a
      desktop row into a narrow viewport. */
   @media (max-width: 760px) {
@@ -506,7 +533,7 @@
       grid-area: modes;
       width: 100%;
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 2px;
     }
     .mode-toggle button { min-width: 0; padding: 6px 4px; overflow: hidden; text-overflow: ellipsis; }
@@ -520,7 +547,7 @@
     .import-controls .settings-wrap { min-width: 0; }
     .import-controls .import-btn { max-width: 100%; padding: 7px 9px; }
     .scene-filter, .search-box { min-width: 0; width: 100%; }
-    .scene-filter { max-width: none; }
+    .scene-filter, .scene-filter.research { max-width: none; }
     .search-box { padding-inline: 9px; }
     .search-box input { width: 100%; min-width: 0; }
     .settings-popover { top: 40px; left: 0; right: auto; width: min(280px, calc(100vw - 24px)); }
@@ -542,6 +569,9 @@
       overflow-wrap: anywhere;
     }
     .english.prompt-zh { font-size: clamp(25px, 7vw, 34px); }
+    .card.long-form .english { font-size: calc(clamp(21px, 6vw, 30px) * var(--font-scale)); line-height: 1.3; }
+    .card.long-form .translation-area > .sentence { font-size: calc(clamp(18px, 5vw, 24px) * var(--font-scale)); line-height: 1.4; }
+    .word-index { align-self: center; letter-spacing: 0; }
     .phonetic { font-size: clamp(16px, 4.8vw, 20px); }
     .divider { width: min(200px, 65%); margin: 20px auto; }
     .chinese { font-size: clamp(22px, 6.5vw, 30px); line-height: 1.35; overflow-wrap: anywhere; }
@@ -565,6 +595,9 @@
     .key-hints { display: none; }
   }
 
+  @media (max-width: 740px) {
+    .mode-toggle { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
   @media (max-width: 420px) {
     .logo { font-size: 16px; }
     .logo svg { width: 21px; height: 21px; }
@@ -582,10 +615,20 @@
     .speed-group button { padding-inline: 5px; }
   }
 
+  @media (max-width: 374px) {
+    .mode-toggle button { padding-inline: 1px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+    .mode-toggle .badge { margin: 0; }
+    .center-controls { gap: 3px; }
+    .ctrl-btn { padding-inline: 2px; }
+    .speed-group button { padding-inline: 3px; }
+  }
   @media (max-height: 680px) and (max-width: 760px) {
     .top-bar { gap: 5px 8px; }
     .card-container { padding-block: 4px; }
-    .card { padding-block: 16px; }
+    .card, .card.long-form { padding-block: 12px; }
+    .card.long-form .english { font-size: calc(19px * var(--font-scale)); }
+    .card.long-form .word-index { margin-bottom: 8px; }
+    .card.long-form .phonetic.empty { margin-top: 0; }
     .speech-row { margin-top: 10px; }
     .divider { margin-block: 12px; }
     .mark-area { margin-top: 8px; }
@@ -608,6 +651,7 @@
       <button data-mode="imported" onclick="setMode('imported')">Imported <span class="badge imported" id="importedCount">0</span></button>
       <button data-mode="marked" onclick="setMode('marked')">Marked <span class="badge" id="markedCount">0</span></button>
       <button data-mode="sentences" onclick="setMode('sentences')">Sentences <span class="badge imported" id="sentencesCount">0</span></button>
+      <button data-mode="research" onclick="setMode('research')">科研场景 <span class="badge imported" id="researchCount">0</span></button>
     </div>
 
     <div class="import-controls no-drag">
@@ -724,6 +768,9 @@
 let baseWords = [];
 let bundledImportedWords = [];
 let bundledSentences = [];
+let researchWords = [];
+let researchCategory = 'all';
+const researchCounts = new Map();
 let userImportedWords = [];
 let allWords = [];
 let words = [];
@@ -750,7 +797,8 @@ let modeWordKeyMap = {
   imported: '',
   today: '',
   marked: '',
-  sentences: ''
+  sentences: '',
+  research: ''
 };
 
 const SCENE_FILTER_OPTIONS = document.getElementById('sceneFilter').innerHTML;
@@ -795,14 +843,15 @@ function mergeStudyMaps(baseMap, incomingMap) {
 }
 
 function normalizeModeWordKeyMap(input) {
-  const defaults = { all: '', imported: '', today: '', marked: '', sentences: '' };
+  const defaults = { all: '', imported: '', today: '', marked: '', sentences: '', research: '' };
   if (!input || typeof input !== 'object') return defaults;
   return {
     all: typeof input.all === 'string' ? input.all : '',
     imported: typeof input.imported === 'string' ? input.imported : '',
     today: typeof input.today === 'string' ? input.today : '',
     marked: typeof input.marked === 'string' ? input.marked : '',
-    sentences: typeof input.sentences === 'string' ? input.sentences : ''
+    sentences: typeof input.sentences === 'string' ? input.sentences : '',
+    research: typeof input.research === 'string' ? input.research : ''
   };
 }
 
@@ -920,6 +969,8 @@ function normalizeWord(word, extraSet) {
   if (extraSet && !sets.includes(extraSet)) sets.push(extraSet);
   const unit = String(word.unit || '').trim();
   const normalized = { en, zh, sets, key: makeWordKey(en, zh) };
+  // The same translation can also appear in a different course.
+  if (sets.includes('research')) normalized.key = 'research:' + normalized.key;
   if (unit) normalized.unit = unit;
   return normalized;
 }
@@ -1077,7 +1128,8 @@ function closeSettingsPopover() {
 }
 
 function refreshAllWords() {
-  allWords = mergeWordCollections([baseWords, bundledImportedWords, bundledSentences, userImportedWords]);
+  allWords = mergeWordCollections([baseWords, bundledImportedWords, bundledSentences, userImportedWords, researchWords]);
+  document.getElementById('researchCount').textContent = researchWords.length;
   migrateLegacyMarkedEntries();
   updateImportedCount();
   updateSentencesCount();
@@ -1114,7 +1166,7 @@ function getPromptClassName(word) {
 }
 
 function isSentenceWord(word) {
-  return !!(word && Array.isArray(word.sets) && word.sets.includes('sentences'));
+  return !!word && (word.sets.includes('sentences') || word.sets.includes('research'));
 }
 
 function getAnswerMarkup(word) {
@@ -1251,11 +1303,19 @@ function formatUnitLabel(unit) {
   return String(unit || '').replace(/_/g, ' ').trim();
 }
 
-// The single dropdown doubles as scene filter (words) and unit filter (sentences)
+// Each course keeps its own selection when switching modes.
 function updateFilterSelect() {
   const select = document.getElementById('sceneFilter');
   if (!select) return;
-  if (viewMode === 'sentences') {
+  select.classList.toggle('research', viewMode === 'research');
+  select.setAttribute('aria-label', viewMode === 'research' ? '科研场景分类' : 'Filter by scene');
+  if (viewMode === 'research') {
+    select.replaceChildren(new Option('全部科研场景', 'all'));
+    for (const [category, count] of researchCounts) {
+      select.add(new Option(`${category} (${count})`, category));
+    }
+    select.value = researchCategory;
+  } else if (viewMode === 'sentences') {
     const units = [...new Set(bundledSentences.map((s) => s.unit).filter(Boolean))];
     select.innerHTML = '<option value="all">All units</option>' +
       units.map((u) => `<option value="${escapeHtml(u)}">${escapeHtml(formatUnitLabel(u))}</option>`).join('');
@@ -1269,7 +1329,10 @@ function updateFilterSelect() {
 }
 
 function setSceneMode(value) {
-  if (viewMode === 'sentences') {
+  if (viewMode === 'research') {
+    if (researchCategory === value) return;
+    researchCategory = value;
+  } else if (viewMode === 'sentences') {
     if (sentenceUnit === value) return;
     sentenceUnit = value;
   } else {
@@ -1280,6 +1343,7 @@ function setSceneMode(value) {
   currentIndex = 0;
   showTrans = false;
   render();
+  saveProgress();
 }
 
 function getPhraseScene(word) {
@@ -1313,12 +1377,15 @@ function rebuildWordList() {
   const q = document.getElementById('searchInput').value.trim().toLowerCase();
   let base = isShuffled ? [...allWords].sort(() => Math.random() - 0.5) : [...allWords];
 
-  if (viewMode === 'sentences') {
+  if (viewMode === 'research') {
+    base = base.filter((w) => w.sets.includes('research') &&
+      (researchCategory === 'all' || w.unit === researchCategory));
+  } else if (viewMode === 'sentences') {
     base = base.filter((w) => w.sets.includes('sentences'));
     if (sentenceUnit !== 'all') base = base.filter((w) => w.unit === sentenceUnit);
   } else {
     if (viewMode === 'all') {
-      base = base.filter((w) => !w.sets.includes('sentences'));
+      base = base.filter((w) => !isSentenceWord(w));
     } else if (viewMode === 'today') {
       const todaySet = new Set(getTodayStudiedKeys());
       base = base.filter((w) => todaySet.has(w.key));
@@ -1328,7 +1395,7 @@ function rebuildWordList() {
       base = base.filter((w) => markedSet.has(w.key));
     }
     if (sceneMode !== 'all') {
-      base = base.filter((w) => w.sets.includes('sentences') || getPhraseScene(w) === sceneMode);
+      base = base.filter((w) => isSentenceWord(w) || getPhraseScene(w) === sceneMode);
     }
   }
   if (q) {
@@ -1349,6 +1416,7 @@ function saveProgress() {
     studyDirection: studyDirection,
     viewMode: viewMode,
     modeWordKeyMap: modeWordKeyMap,
+    researchCategory,
     timestamp: Date.now()
   };
   try { localStorage.setItem(STORAGE_KEYS.state, JSON.stringify(state)); } catch(e) {}
@@ -1360,6 +1428,7 @@ function loadProgress() {
     if (!raw) return;
     const state = JSON.parse(raw);
     modeWordKeyMap = normalizeModeWordKeyMap(state.modeWordKeyMap);
+    researchCategory = researchCounts.has(state.researchCategory) ? state.researchCategory : 'all';
 
     if (state.autoInterval) {
       autoInterval = state.autoInterval;
@@ -1381,10 +1450,13 @@ function loadProgress() {
       viewMode = 'marked';
     } else if (state.viewMode === 'sentences' && bundledSentences.length > 0) {
       viewMode = 'sentences';
+    } else if (state.viewMode === 'research' && researchWords.length > 0) {
+      viewMode = 'research';
+    } else {
+      viewMode = 'all';
     }
     updateModeButtons();
     updateDirectionButtons();
-    updateFilterSelect();
     rebuildWordList();
 
     const rememberedKey = modeWordKeyMap[viewMode];
@@ -1460,20 +1532,43 @@ async function loadSentencesCsv() {
   }
 }
 
+async function loadResearchCsv() {
+  try {
+    const res = await fetch('Scientific.csv', { cache: 'force-cache' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const [header, ...rows] = parseCsvText(await res.text());
+    if (header?.map(cell => cell.trim()).join(',') !== '序号,分类,英文口语,中文翻译') {
+      throw new Error('Unexpected Scientific.csv columns');
+    }
+    const entries = rows.map(([, unit, en, zh]) =>
+      normalizeWord({ unit, en, zh, sets: ['research'] })
+    ).filter(word => word?.unit);
+    researchCounts.clear();
+    for (const { unit } of entries) {
+      researchCounts.set(unit, (researchCounts.get(unit) || 0) + 1);
+    }
+    return entries;
+  } catch (error) {
+    console.error('Failed to load Scientific.csv:', error);
+    return [];
+  }
+}
+
 async function loadWords() {
   try {
     const res = await fetch('words.json', { cache: 'force-cache' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const raw = await res.text();
     baseWords = mergeWordCollections([JSON.parse(raw)]);
-    bundledImportedWords = await loadBundledCsv();
-    bundledSentences = await loadSentencesCsv();
-    await loadPhonetics();
+    [bundledImportedWords, bundledSentences, researchWords] = await Promise.all([
+      loadBundledCsv(), loadSentencesCsv(), loadResearchCsv(), loadPhonetics()
+    ]);
     loadUserImportedWords();
     loadMarked();
     loadTodayStudied();
     refreshAllWords();
     loadProgress();
+    updateFilterSelect();
     updateDirectionButtons();
     render();
   } catch(e) {
@@ -1514,13 +1609,17 @@ function render() {
   const wordIndexText = document.getElementById('wordIndexText');
   const wordSceneText = document.getElementById('wordSceneText');
   const phoneticEl = document.getElementById('phoneticText');
+  const card = el.closest('.card');
+  card.classList.toggle('long-form', isSentenceWord(words[currentIndex]));
 
   if (words.length === 0) {
     lastRenderedWordKey = '';
     stopSpeaking();
     if (wordIndex) wordIndex.style.display = 'none';
     if (phoneticEl) { phoneticEl.textContent = ''; phoneticEl.classList.add('empty'); }
-    el.textContent = viewMode === 'sentences'
+    el.textContent = viewMode === 'research'
+      ? (researchWords.length ? '未找到匹配的科研语句' : '科研语句库加载失败，请刷新重试')
+      : viewMode === 'sentences'
       ? 'No sentences found'
       : viewMode === 'marked'
         ? 'No marked words yet'
@@ -1607,6 +1706,7 @@ function render() {
   progress.style.width = `${((currentIndex + 1) / words.length) * 100}%`;
 
   if (wordChanged) {
+    card.scrollTop = 0;
     lastRenderedWordKey = word.key;
     trackTodayStudy(word);
     speakCurrentWord();
@@ -1740,6 +1840,8 @@ function buildProgressBundle() {
       autoInterval,
       studyDirection,
       viewMode,
+      researchCategory,
+      modeWordKeyMap,
       timestamp: Date.now()
     },
     marked: [...markedSet],
@@ -1804,6 +1906,7 @@ function applyProgressBundle(bundle, mode = 'overwrite') {
   showTrans = false;
   if (mode === 'overwrite') {
     loadProgress();
+    updateFilterSelect();
   } else {
     saveProgress();
   }
@@ -1957,7 +2060,7 @@ progressJsonInput.addEventListener('change', async (event) => {
 
 // ── Keyboard ──
 document.addEventListener('keydown', e => {
-  if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+  if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
 
   switch(e.code) {
     case 'ArrowRight': next(); e.preventDefault(); break;
